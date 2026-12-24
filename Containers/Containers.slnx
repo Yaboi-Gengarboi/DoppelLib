@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="Containers.vcxproj" Id="bdd0d00c-935b-4433-97f4-2aa553854352" />
+</Solution>
