@@ -2,12 +2,11 @@
 // Containers
 // MatrixIndex.h
 // Created on Dec 13 2026 by DoppelGengar
-// Last modified on Dec 24 2026 by DoppelGengar
+// Last modified on Dec 25 2026 by DoppelGengar
 // Header file for the MatrixIndex struct.
 
 #include <array>
 #include <cstddef>
-#include <initializer_list>
 #include <string>
 
 namespace dppl
@@ -29,7 +28,7 @@ namespace dppl
 
         // 
         constexpr MatrixIndex(const std::size_t (&arr)[2uz]) noexcept 
-            : row(arr[0)), column(arr[1]) {}
+            : row(arr[0]), column(arr[1]) {}
 
         // 
         constexpr MatrixIndex(const std::array<std::size_t, 2>& arr) noexcept 
@@ -44,6 +43,13 @@ namespace dppl
     };
 
     // 
+    constexpr std::array<std::size_t, 2uz> to_array(const MatrixIndex& index) noexcept
+    {
+        std::array<std::size_t, 2uz> arr = { index.row, index.column };
+        return arr;
+    }
+
+    // 
     inline std::string to_string(const MatrixIndex& index)
     {
         return "[" + std::to_string(index.row) + ", " + std::to_string(index.column) + "]";
@@ -52,8 +58,7 @@ namespace dppl
     // 
     inline std::wstring to_wstring(const MatrixIndex& index)
     {
-        return L"[" + std::to_wstring(index
-row) + L", " + std::to_wstring(index.column) + L"]";
+        return L"[" + std::to_wstring(index.row) + L", " + std::to_wstring(index.column) + L"]";
     }
 
     // 

@@ -27,5 +27,16 @@
     <ClCompile Include="modules\UtilityFunctions.ixx">
       <Filter>Module Files</Filter>
     </ClCompile>
+    <ClCompile Include="modules\Matrix.ixx">
+      <Filter>Module Files</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="include\MatrixIndex.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Arithmetic.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

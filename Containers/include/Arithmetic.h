@@ -1,8 +1,8 @@
 // DoppelLib
-// MatrixTemplateClasses
+// Containers
 // Arithmetic.h
 // Created on Dec 13 2026 by DoppelGengar
-// Last modified on Dec 14 2026 by DoppelGengar
+// Last modified on Dec 25 2026 by DoppelGengar
 // Header file for the Arithmetic concept.
 
 #pragma once

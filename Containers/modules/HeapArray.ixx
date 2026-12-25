@@ -2,11 +2,12 @@
 // Containers
 // HeapArray.ixx
 // Created on Dec 14 2026 by DoppelGengar
-// Last modified on Dec 24 2026 by DoppelGengar
+// Last modified on Dec 25 2026 by DoppelGengar
 // Module file for the HeapArray template class
 
 module;
 
+#include <compare>
 #include <concepts>
 #include <cstddef>
 #include <expected>
@@ -382,9 +383,12 @@ export namespace dppl
         public:
 
         // Default constructor.
-        HeapArray()
+        HeapArray(bool initialize = false)
         {
-            _allocateInitialize();
+            if (initialize)
+                _allocateInitialize();
+            else
+                _allocate();
         }
 
         // Value constructor.
@@ -725,17 +729,11 @@ export namespace dppl
         constexpr void copyTo(pointer data) const
         {
             dppl_copy_n(_data, data, Size);
-
-            if (_data && data)
-            {
-                for (size_type i = 0uz; i < size(); ++i)
-                    data[i] = _data[i];
-            }
         }
 
         // Moves the data from the given HeapArray to this one.
         // Deallocates the currently assigned memory.
-        constexpr void moveFrom(HeapArray& other) noexcept
+        void moveFrom(HeapArray& other) noexcept
         {
             _deallocate();
             _data = other._data;
@@ -834,7 +832,7 @@ export namespace dppl
         }
 
         ///////////////////////////////////////////////////////////////////////////////////////////
-        //                                 Operator Overloads                                    //
+        //                            Indexing Operator Overloads                                //
         ///////////////////////////////////////////////////////////////////////////////////////////
 
         // Returns the element at the given index the HeapArray.

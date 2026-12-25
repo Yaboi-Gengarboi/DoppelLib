@@ -1,8 +1,8 @@
 // DoppelLib
-// MatrixTemplateClasses
+// Containers
 // Matrix.ixx
 // Created on Dec 13 2026 by DoppelGengar
-// Last modified on Dec 14 2026 by DoppelGengar
+// Last modified on Dec 25 2026 by DoppelGengar
 // Module file for the Matrix template class.
 
 module;
@@ -13,11 +13,13 @@ module;
 #include <compare>
 #include <concepts>
 #include <cstddef>
+#include <expected>
 #include <initializer_list>
-#include <stdexcept>
 #include <string>
 
 export module Matrix;
+
+import HeapArray;
 
 export namespace dppl
 {
@@ -25,7 +27,7 @@ export namespace dppl
     // simple yet efficient and effective way of storing data in a grid.
     // A Matrix has its dimensions known at compile time, which although restrictive,
     // it enables certain optimizations to be made.
-    template <typename T, std::size_t Rows, std::size_t Columns> class Matrix
+    template <std::semiregular T, std::size_t Rows, std::size_t Columns> class Matrix
     {
         public:
 
@@ -36,362 +38,16 @@ export namespace dppl
         using const_pointer = const T*;
         using reference = T&;
         using const_reference = const T&;
-
-        const static inline MatrixIndex NullIndex = MatrixIndex(static_cast<std::size_t>(-1), static_cast<std::size_t>(-1));
-
-        ///////////////////////////////////////////////////////////////////////////////////////////////
-        //                                       Iterator Class                                      //                               
-        ///////////////////////////////////////////////////////////////////////////////////////////////
-
-        // Simple iterator implementation.
-        // This essentially acts as a pointer to the underlying data.
-        // Iterates through elements in the order they appear in raw memory.
-        class iterator
-        {
-            pointer _ptr;
-
-            public:
-
-            constexpr iterator(pointer ptr = nullptr) : _ptr(ptr) {}
-
-            constexpr reference operator * ()
-            {
-                return *_ptr;
-            }
-
-            constexpr pointer operator -> ()
-            {
-                return _ptr;
-            }
-
-            constexpr iterator& operator ++ ()
-            {
-                ++_ptr;
-                return *this;
-            }
-
-            constexpr iterator operator ++ (int)
-            {
-                iterator temp = *this;
-                ++_ptr;
-                return temp;
-            }
-
-            constexpr bool operator == (const iterator& other) const
-            {
-                return _ptr == other._ptr;
-            }
-
-            constexpr bool operator != (const iterator& other) const
-            {
-                return _ptr != other._ptr;
-            }
-
-            constexpr bool operator < (const iterator& other) const
-            {
-                return _ptr < other._ptr;
-            }
-
-            constexpr bool operator <= (const iterator& other) const
-            {
-                return _ptr <= other._ptr;
-            }
-
-            constexpr bool operator > (const iterator& other) const
-            {
-                return _ptr > other._ptr;
-            }
-
-            constexpr bool operator >= (const iterator& other) const
-            {
-                return _ptr >= other._ptr;
-            }
-
-            std::strong_ordering operator <=> (const iterator& other) const
-            {
-                return _ptr <=> other._ptr;
-            }
-        };
-
-        ///////////////////////////////////////////////////////////////////////////////////////////////
-        //                                    Const Iterator Class                                   // 
-        ///////////////////////////////////////////////////////////////////////////////////////////////
-
-        // Simple constant iterator implementation.
-        // This essentially acts as a const pointer to the underlying data.
-        // Iterates through elements in the order they appear in raw memory.
-        class const_iterator
-        {
-            const_pointer _ptr;
-
-            public:
-
-            constexpr const_iterator(const_pointer ptr = nullptr) : _ptr(ptr) {}
-
-            constexpr const_reference operator * () const
-            {
-                return *_ptr;
-            }
-
-            constexpr const_pointer operator -> () const
-            {
-                return _ptr;
-            }
-
-            constexpr iterator& operator ++ ()
-            {
-                ++_ptr;
-                return *this;
-            }
-
-            constexpr iterator operator ++ (int)
-            {
-                iterator temp = *this;
-                ++_ptr;
-                return temp;
-            }
-
-            constexpr bool operator == (const const_iterator& other) const
-            {
-                return _ptr == other._ptr;
-            }
-
-            constexpr bool operator != (const const_iterator& other) const
-            {
-                return _ptr != other._ptr;
-            }
-
-            constexpr bool operator < (const const_iterator& other) const
-            {
-                return _ptr < other._ptr;
-            }
-
-            constexpr bool operator <= (const const_iterator& other) const
-            {
-                return _ptr <= other._ptr;
-            }
-
-            constexpr bool operator > (const const_iterator& other) const
-            {
-                return _ptr > other._ptr;
-            }
-
-            constexpr bool operator >= (const const_iterator& other) const
-            {
-                return _ptr >= other._ptr;
-            }
-
-            std::strong_ordering operator <=> (const const_iterator& other) const
-            {
-                return _ptr <=> other._ptr;
-            }
-        };
-
-        ///////////////////////////////////////////////////////////////////////////////////////////////
-        //                                  Reverse Iterator Class                                   //                               
-        ///////////////////////////////////////////////////////////////////////////////////////////////
-
-        // Simple reverse iterator implementation.
-        // This essentially acts as a reverse pointer to the underlying data.
-        // Iterates through elements in the opposite order they appear in raw memory.
-        class reverse_iterator
-        {
-            pointer _ptr;
-
-            public:
-
-            constexpr reverse_iterator(pointer ptr = nullptr) : _ptr(ptr) {}
-
-            constexpr reference operator * ()
-            {
-                return *_ptr;
-            }
-
-            constexpr const_pointer operator -> ()
-            {
-                return _ptr;
-            }
-
-            constexpr reverse_iterator& operator ++ ()
-            {
-                --_ptr;
-                return *this;
-            }
-
-            constexpr reverse_iterator operator ++ (int)
-            {
-                reverse_iterator temp = *this;
-                --_ptr;
-                return temp;
-            }
-
-            constexpr bool operator == (const reverse_iterator& other) const
-            {
-                return _ptr == other._ptr;
-            }
-
-            constexpr bool operator != (const reverse_iterator& other) const
-            {
-                return _ptr != other._ptr;
-            }
-
-            constexpr bool operator < (const reverse_iterator& other) const
-            {
-                return _ptr < other._ptr;
-            }
-
-            constexpr bool operator <= (const reverse_iterator& other) const
-            {
-                return _ptr <= other._ptr;
-            }
-
-            constexpr bool operator > (const reverse_iterator& other) const
-            {
-                return _ptr > other._ptr;
-            }
-
-            constexpr bool operator >= (const reverse_iterator& other) const
-            {
-                return _ptr >= other._ptr;
-            }
-
-            std::strong_ordering operator <=> (const reverse_iterator& other) const
-            {
-                return _ptr <=> other._ptr;
-            }
-        };
-
-        ///////////////////////////////////////////////////////////////////////////////////////////////
-        //                              Const Reverse Iterator Class                                 //                               
-        ///////////////////////////////////////////////////////////////////////////////////////////////
-
-        // Simple constant reverse iterator implementation.
-        // This essentially acts as a reverse const pointer to the underlying data.
-        // Iterates through elements in the opposite order they appear in raw memory.
-        class const_reverse_iterator
-        {
-            const_pointer _ptr;
-
-            public:
-
-            constexpr const_reverse_iterator(const_pointer ptr = nullptr) : _ptr(ptr) {}
-
-            constexpr const_reference operator * () const
-            {
-                return *_ptr;
-            }
-
-            constexpr const_pointer operator -> () const
-            {
-                return _ptr;
-            }
-
-            constexpr const_reverse_iterator& operator ++ ()
-            {
-                --_ptr;
-                return *this;
-            }
-
-            constexpr const_reverse_iterator operator ++ (int)
-            {
-                const_reverse_iterator temp = *this;
-                --_ptr;
-                return temp;
-            }
-
-            constexpr bool operator == (const const_reverse_iterator& other) const
-            {
-                return _ptr == other._ptr;
-            }
-
-            constexpr bool operator != (const const_reverse_iterator& other) const
-            {
-                return _ptr != other._ptr;
-            }
-
-            constexpr bool operator < (const const_reverse_iterator& other) const
-            {
-                return _ptr < other._ptr;
-            }
-
-            constexpr bool operator <= (const const_reverse_iterator& other) const
-            {
-                return _ptr <= other._ptr;
-            }
-
-            constexpr bool operator > (const const_reverse_iterator& other) const
-            {
-                return _ptr > other._ptr;
-            }
-
-            constexpr bool operator >= (const const_reverse_iterator& other) const
-            {
-                return _ptr >= other._ptr;
-            }
-
-            std::strong_ordering operator <=> (const const_reverse_iterator& other) const
-            {
-                return _ptr <=> other._ptr;
-            }
-        };
-
-        ///////////////////////////////////////////////////////////////////////////////////////////////
-        //                              Private Variables and Functions                              //
-        ///////////////////////////////////////////////////////////////////////////////////////////////
+        using iterator = HeapArray<T, Rows * Columns>::iterator;
+        using const_iterator = HeapArray<T, Rows* Columns>::const_iterator;
+        using reverse_iterator = HeapArray<T, Rows* Columns>::reverse_iterator;
+        using const_reverse_iterator = HeapArray<T, Rows* Columns>::const_reverse_iterator;
+        using expected_reference = std::expected<reference, std::string>;
+        using expected_const_reference = std::expected<const_reference, std::string>;
 
         private:
 
-        pointer _data = nullptr;
-
-        // Allocates memory and assigns it to the _data pointer.
-        // If the Rows or Columns are set to 0, no memory is allocated.
-        void _allocateMemory()
-        {
-            if (Rows == 0uz || Columns == 0uz)
-                _data = nullptr;
-            else
-                _data = new value_type[Rows * Columns];
-        }
-
-        // Deallocates the memory assigned to the _data pointer.
-        // The _data pointer is then set to nullptr.
-        void _deallocateMemory() noexcept
-        {
-            delete[] _data;
-            _data = nullptr;
-        }
-
-        // 
-        constexpr void _copyData(const_pointer copyFromPtr, size_type position, size_type length)
-        {
-            if (copyFromPtr == nullptr)
-                return;
-
-            const size_type begin_index = position;
-            const size_type end_index = position + length;
-
-            for (size_type i = begin_index; i < end_index; ++i)
-                _data[i] = copyFromPtr[i];
-        }
-
-        // 
-        void _annexData(pointer& moveFromPtr)
-        {
-            if (moveFromPtr == nullptr)
-                return;
-
-            _deallocateMemory();
-            _data = moveFromPtr;
-            moveFromPtr = nullptr;
-        }
-
-        // 
-        constexpr void _swapData(pointer& swapWithPtr)
-        {
-            pointer copy_ptr = _data;
-            _data = swapWithPtr;
-            swapWithPtr = copy_ptr;
-        }
+        HeapArray<T, Rows * Columns> _data;
 
         ///////////////////////////////////////////////////////////////////////////////////////////
         //                   Constructors, Assignment Operators and Destructor                   //
@@ -401,66 +57,31 @@ export namespace dppl
 
         // Default constructor.
         // Creates an empty Matrix.
-        Matrix()
-        {
-            _allocateMemory();
-        }
+        Matrix() : _data(true) { }
 
         // value_type constructor.
         // Sets every element of the Matrix to value.
-        Matrix(const_reference value)
-        {
-            _allocateMemory();
-
-            if (_data)
-            {
-                for (size_type i = 0uz; i < size(); ++i)
-                    _data[i] = value;
-            }
-        }
+        Matrix(const_reference value) : _data(value) {}
 
         // 2-dimensional std::initializer_list constructor.
         // Copies elements from the 2-dimensional std::initializer_list to the Matrix.
         Matrix(std::initializer_list<std::initializer_list<value_type>> matrix)
         {
-            _allocateMemory();
             size_type index = 0uz;
-
-            if (_data)
+            
+            for (const std::initializer_list<value_type> row : matrix)
             {
-                for (const std::initializer_list<value_type> row : matrix)
+                for (const_reference value : row)
                 {
-                    for (const_reference value : row)
+                    if (index < Rows * Columns)
                     {
                         _data[index] = value;
                         ++index;
                     }
+                    else
+                        return;
                 }
             }
-        }
-
-        // Copies the elements from the given block of memory to the Matrix.
-        // Does nothing if the given pointer is nullptr.
-        Matrix(const_pointer data)
-        {
-            _allocateMemory();
-            _copyData(data);
-        }
-
-        // Copy constructor.
-        // Copies the elements from the other Matrix to the elements of this one.
-        Matrix(const Matrix& other)
-        {
-            _allocateMemory();
-            _copyData(other._data);
-        }
-
-        // Move constructor.
-        // Moves the data from the given Matrix to this one.
-        Matrix(Matrix&& other) noexcept
-        {
-            _data = other._data;
-            other._data = nullptr;
         }
 
         // Constructs the Matrix from another type of Matrix.
@@ -484,40 +105,21 @@ export namespace dppl
         {
             size_type index = 0uz;
 
-            if (_data)
+            for (const std::initializer_list<value_type> row : matrix)
             {
-                for (const std::initializer_list<value_type> row : matrix)
+                for (const_reference value : row)
                 {
-                    for (const_reference value : row)
+                    if (index < Rows * Columns)
                     {
-                        setElement(index, value);
+                        _data[index] = value;
                         ++index;
                     }
+                    else
+                        return *this;
                 }
             }
 
             return *this;
-        }
-
-        // Copy assignment operator.
-        Matrix& operator = (const Matrix& other) noexcept
-        {
-            _copyData(other);
-            return *this;
-        }
-
-        // Move assignment operator.
-        Matrix& operator = (Matrix&& other) noexcept
-        {
-            _annexData(other);
-            return *this;
-        }
-
-        // Destructor.
-        // Deallocates the memory assigned to the Matrix.
-        ~Matrix() noexcept
-        {
-            _deallocateMemory();
         }
 
         ///////////////////////////////////////////////////////////////////////////////////////////
@@ -640,148 +242,75 @@ export namespace dppl
         }
 
         // Returns the element at the given index of the Matrix.
-        // Throws a std::out_of_range if given an invalid index.
-        reference getElementSafe(size_type n)
+        // Returns an expected_reference (may or may not have a reference).
+        // Returns std::unexpected if given an invalid index.
+        expected_reference getElementSafe(size_type index)
         {
-            if (n >= size())
-            {
-                std::string error_message = "Invalid element index: " + std::to_string(n) + " (Element count is: " + std::to_string(size()) + ")";
-                throw std::out_of_range(error_message);
-            }
-
-            return _data[n];
+            return _data.getElementSafe(index);
         }
 
         // Returns the element at the given index of the Matrix.
-        // Throws a std::out_of_range if given an invalid index.
-        const_reference getElementSafe(size_type n) const
+        // Returns an expected_const_reference (may or may not have a const_reference).
+        // Returns std::unexpected if given an invalid index.
+        expected_const_reference getElementSafe(size_type index) const
         {
-            if (n >= size())
-            {
-                std::string error_message = "Invalid element index: " + std::to_string(n) + " (Element count is: " + std::to_string(size()) + ")";
-                throw std::out_of_range(error_message);
-            }
-
-            return _data[n];
+            return _data.getElementSafe(index);
         }
 
         // Returns the element at the given index of the Matrix.
-        // Throws a std::out_of_range if given an invalid index.
-        reference getElementSafe(size_type row, size_type column)
+        // Returns an expected_reference (may or may not have a reference).
+        // Returns std::unexpected if given an invalid index.
+        expected_reference getElementSafe(size_type row, size_type column)
         {
-            if (row >= Rows)
-            {
-                std::string error_message = "Invalid row index: " + std::to_string(row) + " (Row count is: " + std::to_string(Rows) + ")";
-                throw std::out_of_range(error_message);
-            }
-            if (column >= Columns)
-            {
-                std::string error_message = "Invalid column index: " + std::to_string(column) + " (Column count is: " + std::to_string(Columns) + ")";
-                throw std::out_of_range(error_message);
-            }
-
-            return _data[getElementIndex(row, column)];
+            return _data.getElementSafe(getElementIndex(row, column));
         }
 
         // Returns the element at the given index of the Matrix.
-        // Throws a std::out_of_range if given an invalid index.
-        const_reference getElementSafe(size_type row, size_type column) const
+        // Returns an expected_const_reference (may or may not have a const_reference).
+        // Returns std::unexpected if given an invalid index.
+        expected_const_reference getElementSafe(size_type row, size_type column) const
         {
-            if (row >= Rows)
-            {
-                std::string error_message = "Invalid row index: " + std::to_string(row) + " (Row count is: " + std::to_string(Rows) + ")";
-                throw std::out_of_range(error_message);
-            }
-            if (column >= Columns)
-            {
-                std::string error_message = "Invalid column index: " + std::to_string(column) + " (Column count is: " + std::to_string(Columns) + ")";
-                throw std::out_of_range(error_message);
-            }
-
-            return _data[getElementIndex(row, column)];
+            return _data.getElementSafe(getElementIndex(row, column));
         }
 
         // Returns the element at the given index of the Matrix.
-        // Throws a std::out_of_range if given an invalid index.
-        reference getElementSafe(const MatrixIndex& index)
+        // Returns an expected_reference (may or may not have a reference).
+        // Returns std::unexpected if given an invalid index.
+        expected_reference getElementSafe(const MatrixIndex& index)
         {
-            if (index.row >= Rows)
-            {
-                std::string error_message = "Invalid row index: " + std::to_string(index.row) + " (Row count is: " + std::to_string(Rows) + ")";
-                throw std::out_of_range(error_message);
-            }
-            if (index.column >= Columns)
-            {
-                std::string error_message = "Invalid column index: " + std::to_string(index.column) + " (Column count is: " + std::to_string(Columns) + ")";
-                throw std::out_of_range(error_message);
-            }
-
-            return _data[getElementIndex(index)];
+            return _data.getElementSafe(getElementIndex(index));
         }
 
         // Returns the element at the given index of the Matrix.
-        // Throws a std::out_of_range if given an invalid index.
-        const_reference getElementSafe(const MatrixIndex& index) const
+        // Returns an expected_const_reference (may or may not have a const_reference).
+        // Returns std::unexpected if given an invalid index.
+        expected_const_reference getElementSafe(const MatrixIndex& index) const
         {
-            if (index.row >= Rows)
-            {
-                std::string error_message = "Invalid row index: " + std::to_string(index.row) + " (Row count is: " + std::to_string(Rows) + ")";
-                throw std::out_of_range(error_message);
-            }
-            if (index.column >= Columns)
-            {
-                std::string error_message = "Invalid column index: " + std::to_string(index.column) + " (Column count is: " + std::to_string(Columns) + ")";
-                throw std::out_of_range(error_message);
-            }
-
-            return _data[getElementIndex(index)];
+            return _data.getElementSafe(getElementIndex(index));
         }
 
         // Sets the element at the given index to the given value.
-        // Throws a std::out_of_range if given an invalid index.
-        void setElementSafe(size_type n, const_reference value)
+        // Returns true if the operation was successful.
+        // Returns false if unsuccessful.
+        bool setElementSafe(size_type index, const_reference value)
         {
-            if (n >= size())
-            {
-                std::string error_message = "Invalid element index: " + std::to_string(n) + " (Element count is: " + std::to_string(size()) + ")";
-                throw std::out_of_range(error_message);
-            }
-
-            _data[n] = value;
+            return _data.setElementSafe(index, value);
         }
 
-        // Sets the element at [row][col] to the given value.
-        // Throws a std::out_of_range if given an invalid index.
-        void setElementSafe(size_type row, size_type column, const_reference value)
+        // Sets the element at the given index to the given value.
+        // Returns true if the operation was successful.
+        // Returns false if unsuccessful.
+        bool setElementSafe(size_type row, size_type column, const_reference value)
         {
-            if (row >= Rows)
-            {
-                std::string error_message = "Invalid row index: " + std::to_string(row) + " (Row count is: " + std::to_string(Rows) + ")";
-                throw std::out_of_range(error_message);
-            }
-            if (column >= Columns)
-            {
-                std::string error_message = "Invalid column index: " + std::to_string(column) + " (Column count is: " + std::to_string(Columns) + ")";
-                throw std::out_of_range(error_message);
-            }
-
-            _data[getElementIndex(row, column)] = value;
+            return _data.setElementSafe(getElementIndex(row, column), value);
         }
 
-        // Sets the element at the given to the given value.
-        // Throws a std::out_of_range if given an invalid index.
+        // Sets the element at the given index to the given value.
+        // Returns true if the operation was successful.
+        // Returns false if unsuccessful.
         void setElementSafe(const MatrixIndex& index, const_reference value)
         {
-            if (index.row >= Rows)
-            {
-                std::string error_message = "Invalid row index: " + std::to_string(index.row) + " (Row count is: " + std::to_string(Rows) + ")";
-                throw std::out_of_range(error_message);
-            }
-            if (index.column >= Columns)
-            {
-                std::string error_message = "Invalid column index: " + std::to_string(index.column) + " (Column count is: " + std::to_string(Columns) + ")";
-                throw std::out_of_range(error_message);
-            }
+            return _data.setElementSafe(getElementIndex(index), value);
         }
 
         ///////////////////////////////////////////////////////////////////////////////////////////
@@ -791,131 +320,109 @@ export namespace dppl
         // Returns the pointer of the data of the Matrix.
         constexpr pointer getData() noexcept
         {
-            return _data;
+            return _data.getData();
         }
 
         // Returns the pointer of the data of the Matrix.
         constexpr const_pointer getData() const noexcept
         {
-            return _data;
+            return _data.getData();
         }
 
         // Returns the pointer to 1 past the end of the data of the Matrix.
         constexpr pointer getDataEnd() noexcept
         {
-            return _data + size();
+            return _data.getDataEnd();
         }
 
         // Returns the pointer of 1 past the end of the data of the Matrix.
         constexpr const_pointer getDataEnd() const noexcept
         {
-            return _data + size();
+            return _data.getDataEnd();
         }
-
-        // Returns the last index of the Matrix.
-        //constexpr MatrixIndex getLastIndex() const
-        //{ return MatrixIndex(Rows - 1, Columns - 1); }
 
         // Returns an iterator pointing to the first element of the Matrix.
         // Returns a nullptr iterator if the Matrix is empty.
         constexpr iterator begin() noexcept
         {
-            return iterator(_data);
+            return _data.begin();
         }
 
         // Returns a constant iterator pointing to the first element of the Matrix.
         // Returns a nullptr iterator if the Matrix is empty.
         constexpr const_iterator begin() const noexcept
         {
-            return const_iterator(_data);
+            return _data.cbegin();
         }
 
         // Returns a constant iterator pointing to the first element of the Matrix.
         // Returns a nullptr iterator if the Matrix is empty.
         constexpr const_iterator cbegin() const noexcept
         {
-            return const_iterator(_data);
+            return _data.cbegin();
         }
 
         // Returns an iterator pointing to one past the last element of the Matrix.
         // Returns a nullptr iterator if the Matrix is empty.
         constexpr iterator end() noexcept
         {
-            return iterator(_data + size());
+            return _data.end();
         }
 
         // Returns a constant iterator pointing to one past the last element of the Matrix.
         // Returns a nullptr iterator if the Matrix is empty.
         constexpr const_iterator end() const noexcept
         {
-            return const_iterator(_data + size());
+            return _data.cend();
         }
 
         // Returns a constant iterator pointing to one past the last element of the Matrix.
         // Returns a nullptr iterator if the Matrix is empty.
         constexpr const_iterator cend() const noexcept
         {
-            return const_iterator(_data + size());
+            return _data.cend();
         }
 
         // Returns a reverse iterator pointing to the last element of the Matrix.
         // Returns a nullptr iterator if the Matrix is empty.
         constexpr reverse_iterator rbegin() noexcept
         {
-            if (_data == nullptr)
-                return reverse_iterator(nullptr);
-
-            return reverse_iterator(_data + size() - 1uz);
+            return _data.rbegin();
         }
 
         // Returns a constant reverse iterator pointing to the last element of the Matrix.
         // Returns a nullptr iterator if the Matrix is empty.
         constexpr const_reverse_iterator rbegin() const noexcept
         {
-            if (_data == nullptr)
-                return const_reverse_iterator(nullptr);
-
-            return const_reverse_iterator(_data + size() - 1uz);
+            return _data.crbegin();
         }
 
         // Returns a constant reverse iterator pointing to the last element of the Matrix.
         // Returns a nullptr iterator if the Matrix is empty.
         constexpr const_reverse_iterator crbegin() const noexcept
         {
-            if (_data == nullptr)
-                return const_reverse_iterator(nullptr);
-
-            return const_reverse_iterator(_data + size() - 1uz);
+            return _data.crbegin();
         }
 
         // Returns a reverse iterator pointing to one before the first element of the Matrix.
         // Returns a nullptr iterator if the Matrix is empty.
         constexpr reverse_iterator rend() noexcept
         {
-            if (_data == nullptr)
-                return reverse_iterator(nullptr);
-
-            return reverse_iterator(_data - 1uz);
+            return _data.rend();
         }
 
         // Returns a constant reverse iterator pointing to one before the first element of the Matrix.
         // Returns a nullptr iterator if the Matrix is empty.
         constexpr const_reverse_iterator rend() const noexcept
         {
-            if (_data == nullptr)
-                return const_reverse_iterator(nullptr);
-
-            return const_reverse_iterator(_data - 1uz);
+            return _data.crend();
         }
 
         // Returns a constant reverse iterator pointing to one before the first element of the Matrix.
         // Returns a nullptr iterator if the Matrix is empty.
         constexpr const_reverse_iterator crend() const noexcept
         {
-            if (_data == nullptr)
-                return const_reverse_iterator(nullptr);
-
-            return const_reverse_iterator(_data - 1uz);
+            return _data.crend();
         }
 
         ///////////////////////////////////////////////////////////////////////////////////////////
@@ -925,62 +432,70 @@ export namespace dppl
         // Copies the elements from the other Matrix to the elements of this one.
         constexpr void copyFrom(const Matrix& other) noexcept
         {
-            _copyData(other._data, 0uz, size());
+            _data.copyFrom(other._data);
         }
 
         // Copies the elements from the given block of memory to the Matrix.
         // Does nothing if the given pointer is nullptr.
         constexpr void copyFrom(const_pointer data)
         {
-            _copyData(data, 0uz, size());
+            _data.copyFrom(data);
         }
 
         // Copies the elements from this Matrix to the elements of the other one.
         constexpr void copyTo(Matrix& other) const noexcept
         {
-            other._copyData(_data, 0uz, size());
+            _data.copyTo(other._data);
         }
 
         // Copies the elements from this Matrix to the given block of memory.
         // Does nothing if the given pointer is nullptr.
         constexpr void copyTo(const_pointer data) const
         {
-            if (_data && data)
-            {
-                for (size_type i = 0uz; i < size(); ++i)
-                    data[i] = _data[i];
-            }
+            _data.copyTo(data);
         }
 
         // Moves the data from the given Matrix to this one.
         // Deallocates the currently assigned memory.
         constexpr void moveFrom(Matrix& other) noexcept
         {
-            _deallocateMemory();
-            _data = other._data;
-            other._data = nullptr;
+            _data.moveFrom(other._data);
         }
 
         // Moves the data from the given block of memory to this Matrix.
         // Deallocates the currently assigned memory.
         void moveFrom(const_pointer data) noexcept
         {
-            _annexData(data);
+            _data.moveFrom(data);
         }
 
         // Swaps the data of this Matrix with the given one.
         constexpr void swapWith(Matrix& other) noexcept
         {
-            _swapData(other._data);
+            _data.swapWith(other._data);
         }
 
         ///////////////////////////////////////////////////////////////////////////////////////////
         //                                   Misc Functions                                      //
         ///////////////////////////////////////////////////////////////////////////////////////////
 
+        // Locates the given value and returns an iterator pointing to it.
+        // Returns the end iterator if the value is not found.
+        constexpr iterator find(const_reference value) noexcept
+        {
+            return _data.find(value);
+        }
+
+        // Locates the given value and returns a const_iterator pointing to it.
+        // Returns the end iterator if the value is not found.
+        constexpr const_iterator find(const_reference value) const noexcept
+        {
+            return _data.find(value);
+        }
+
         // Returns the index of an element matching the given value.
-        // If no element is found, this returns MatrixIndex::NullIndex.
-        MatrixIndex find(const_reference value) const noexcept
+        // If no element is found, this returns NullIndex.
+        constexpr MatrixIndex findIndex(const_reference value) const noexcept
         {
             for (std::size_t row_index = 0uz; row_index < Rows; ++row_index)
             {
@@ -1001,7 +516,7 @@ export namespace dppl
             Matrix<T, NewRows, NewColumns> new_matrix;
             constexpr std::size_t row_end = (start_index.row + NewRows > Rows) ? Rows - start_index.row : start_index.row + NewRows;
             constexpr std::size_t column_end = (start_index.column + NewColumns > Columns) ? Columns - start_index.row : start_index.row + NewColumns;
-            
+
             for (std::size_t row_index = start_index.row; row_index < row_end; ++row_index)
             {
                 for (std::size_t column_index = start_index.column; column_index < column_end; ++column_index)
@@ -1041,6 +556,38 @@ export namespace dppl
         constexpr const_reference operator [] (size_type row, size_type column) const
         {
             return getElement(row, column);
+        }
+
+        // Returns the element at the given index of the HeapArray.
+        // Returns an expected_reference (may or may not have a reference).
+        // Returns std::unexpected if given an invalid index.
+        expected_reference operator () (size_type index)
+        {
+            return getElementSafe(index);
+        }
+
+        // Returns the element at the given index of the HeapArray.
+        // Returns an expected_const_reference (may or may not have a const_reference).
+        // Returns std::unexpected if given an invalid index.
+        expected_const_reference operator () (size_type index) const
+        {
+            return getElementSafe(index);
+        }
+
+        // Returns the element at the given index of the HeapArray.
+        // Returns an expected_reference (may or may not have a reference).
+        // Returns std::unexpected if given an invalid index.
+        expected_reference operator () (size_type row, size_type column)
+        {
+            return getElementSafe(row, column);
+        }
+
+        // Returns the element at the given index of the HeapArray.
+        // Returns an expected_const_reference (may or may not have a const_reference).
+        // Returns std::unexpected if given an invalid index.
+        expected_const_reference operator () (size_type row, size_type column) const
+        {
+            return getElementSafe(row, column);
         }
     };
 
