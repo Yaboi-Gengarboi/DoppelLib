@@ -12,6 +12,7 @@ module;
 #include <cstddef>
 #include <expected>
 #include <initializer_list>
+#include <memory>
 #include <string>
 
 export module HeapArray;
@@ -334,47 +335,9 @@ export namespace dppl
             }
         };
 
-        ///////////////////////////////////////////////////////////////////////////////////////////////
-        //                              Private Variables and Functions                              //
-        ///////////////////////////////////////////////////////////////////////////////////////////////
-
         private:
 
-        pointer _data = nullptr;
-
-        // Allocates memory for the container.
-        // It refrains from default-initializing the data, so it can quickly be overwritten.
-        void _allocate()
-        {
-            if (Size != 0uz)
-                _data = new value_type[Size];
-        }
-
-        // Allocates memory for the container.
-        // It default-initializes the data.
-        void _allocateInitialize()
-        {
-            if (Size != 0uz)
-                _data = new value_type[Size]();
-        }
-
-        // Allocates memory for the container.
-        // It initializes the data with the given value.
-        void _allocateInitialize(const_reference value)
-        {
-            if (Size != 0uz)
-                _data = new value_type[Size];
-
-            dppl_fill_n(_data, Size, value);
-        }
-
-        // Releases the memory held by the container.
-        // Sets the pointer to nullptr to prevent a dangling pointer.
-        void _deallocate() noexcept
-        {
-            delete[] _data;
-            _data = nullptr;
-        }
+        std::unique_ptr<T[]> _data;
 
         ///////////////////////////////////////////////////////////////////////////////////////////
         //                      Constructors, Destructor & Assignment Operators                  //
@@ -383,24 +346,17 @@ export namespace dppl
         public:
 
         // Default constructor.
-        HeapArray(bool initialize = false)
-        {
-            if (initialize)
-                _allocateInitialize();
-            else
-                _allocate();
-        }
+        HeapArray() : _data(std::make_unique<T[]>(Size)) {}
 
         // Value constructor.
-        HeapArray(const_reference value)
+        HeapArray(const_reference value) : _data(std::make_unique_for_overwrite<T[]>(Size))
         {
-            _allocateInitialize(value);
+            dppl_fill_n(_data.get(), Size, value);
         }
 
         // std::initializer_list constructor.
-        HeapArray(std::initializer_list<T> list)
+        HeapArray(std::initializer_list<T> list) : _data(std::make_unique<T[]>(Size))
         {
-            _allocate();
             size_type length = (list.size() < Size) ? list.size() : Size;
             
             for (size_type i = 0uz; i < length; ++i)
@@ -408,25 +364,21 @@ export namespace dppl
         }
 
         // Copies the elements from the given block of memory to the HeapArray.
-        HeapArray(const_pointer data)
+        HeapArray(const_pointer data) : _data(std::make_unique_for_overwrite<T[]>(Size))
         {
-            _allocate();
             dppl_copy_n(data, _data, Size);
         }
 
         // Copy constructor.
-        HeapArray(const HeapArray& other)
+        HeapArray(const HeapArray& other) : _data(std::make_unique_for_overwrite<T[]>(Size))
         {
-            _allocate();
             dppl_copy_n(other._data, _data, Size);
         }
 
         // Different-type Copy constructor.
         template <typename U>
-        explicit HeapArray(const HeapArray<U, Size>& other)
+        explicit HeapArray(const HeapArray<U, Size>& other) : _data(std::make_unique_for_overwrite<T[]>(Size))
         {
-            _allocate();
-
             for (size_type i = 0uz; i < Size; ++i)
                 _data[i] = static_cast<T>(other._data[i]);
         }
@@ -434,7 +386,7 @@ export namespace dppl
         // Move constructor.
         HeapArray(HeapArray&& other) noexcept
         {
-            _data = other._data;
+            _data = dppl_move(other._data);
             other._data = nullptr;
         }
 
@@ -452,16 +404,17 @@ export namespace dppl
         // Copy assignment operator.
         HeapArray& operator = (const HeapArray& other)
         {
-            dppl_copy_n(other._data, _data, Size);
+            if (this != &other)
+                dppl_copy_n(other._data, _data, Size);
+
             return *this;
         }
 
         // Move assignment operator.
         HeapArray& operator = (HeapArray&& other) noexcept
         {
-            delete[] _data;
-            _data = other._data;
-            other._data = nullptr;
+            if (this != &other)
+                _data = dppl_move(other._data);
 
             return *this;
         }
@@ -578,67 +531,67 @@ export namespace dppl
         // Returns the pointer of the data of the HeapArray.
         constexpr pointer getData() noexcept
         {
-            return _data;
+            return _data.get();
         }
 
         // Returns the pointer of the data of the HeapArray.
         constexpr const_pointer getData() const noexcept
         {
-            return _data;
+            return _data.get();
         }
 
         // Returns the pointer to 1 past the end of the data of the HeapArray.
         constexpr pointer getDataEnd() noexcept
         {
-            return _data + size();
+            return _data.get() + size();
         }
 
         // Returns the pointer of 1 past the end of the data of the HeapArray.
         constexpr const_pointer getDataEnd() const noexcept
         {
-            return _data + size();
+            return _data.get() + size();
         }
 
         // Returns an iterator pointing to the first element of the HeapArray.
         // Returns a nullptr iterator if the HeapArray is empty.
         constexpr iterator begin() noexcept
         {
-            return iterator(_data);
+            return iterator(_data.get());
         }
 
         // Returns a constant iterator pointing to the first element of the HeapArray.
         // Returns a nullptr iterator if the HeapArray is empty.
         constexpr const_iterator begin() const noexcept
         {
-            return const_iterator(_data);
+            return const_iterator(_data.get());
         }
 
         // Returns a constant iterator pointing to the first element of the HeapArray.
         // Returns a nullptr iterator if the HeapArray is empty.
         constexpr const_iterator cbegin() const noexcept
         {
-            return const_iterator(_data);
+            return const_iterator(_data.get());
         }
 
         // Returns an iterator pointing to one past the last element of the HeapArray.
         // Returns a nullptr iterator if the HeapArray is empty.
         constexpr iterator end() noexcept
         {
-            return iterator(_data + size());
+            return iterator(_data.get() + size());
         }
 
         // Returns a constant iterator pointing to one past the last element of the HeapArray.
         // Returns a nullptr iterator if the HeapArray is empty.
         constexpr const_iterator end() const noexcept
         {
-            return const_iterator(_data + size());
+            return const_iterator(_data.get() + size());
         }
 
         // Returns a constant iterator pointing to one past the last element of the HeapArray.
         // Returns a nullptr iterator if the HeapArray is empty.
         constexpr const_iterator cend() const noexcept
         {
-            return const_iterator(_data + size());
+            return const_iterator(_data.get() + size());
         }
 
         // Returns a reverse iterator pointing to the last element of the HeapArray.
@@ -648,7 +601,7 @@ export namespace dppl
             if (_data == nullptr)
                 return reverse_iterator(nullptr);
 
-            return reverse_iterator(_data + size() - 1uz);
+            return reverse_iterator(_data.get() + size() - 1uz);
         }
 
         // Returns a constant reverse iterator pointing to the last element of the HeapArray.
@@ -658,7 +611,7 @@ export namespace dppl
             if (_data == nullptr)
                 return const_reverse_iterator(nullptr);
 
-            return const_reverse_iterator(_data + size() - 1uz);
+            return const_reverse_iterator(_data.get() + size() - 1uz);
         }
 
         // Returns a constant reverse iterator pointing to the last element of the HeapArray.
@@ -668,7 +621,7 @@ export namespace dppl
             if (_data == nullptr)
                 return const_reverse_iterator(nullptr);
 
-            return const_reverse_iterator(_data + size() - 1uz);
+            return const_reverse_iterator(_data.get() + size() - 1uz);
         }
 
         // Returns a reverse iterator pointing to one before the first element of the HeapArray.
@@ -678,7 +631,7 @@ export namespace dppl
             if (_data == nullptr)
                 return reverse_iterator(nullptr);
 
-            return reverse_iterator(_data - 1uz);
+            return reverse_iterator(_data.get() - 1uz);
         }
 
         // Returns a constant reverse iterator pointing to one before the first element of the HeapArray.
@@ -688,7 +641,7 @@ export namespace dppl
             if (_data == nullptr)
                 return const_reverse_iterator(nullptr);
 
-            return const_reverse_iterator(_data - 1uz);
+            return const_reverse_iterator(_data.get() - 1uz);
         }
 
         // Returns a constant reverse iterator pointing to one before the first element of the HeapArray.
@@ -698,7 +651,7 @@ export namespace dppl
             if (_data == nullptr)
                 return const_reverse_iterator(nullptr);
 
-            return const_reverse_iterator(_data - 1uz);
+            return const_reverse_iterator(_data.get() - 1uz);
         }
 
         ///////////////////////////////////////////////////////////////////////////////////////////
@@ -708,58 +661,55 @@ export namespace dppl
         // Copies the elements from the other HeapArray to the elements of this one.
         constexpr void copyFrom(const HeapArray& other) noexcept
         {
-            dppl_copy_n(other._data, _data, Size);
+            dppl_copy_n(other._data.get(), _data.get(), Size);
         }
 
         // Copies the elements from the given block of memory to the HeapArray.
         // Does nothing if the given pointer is nullptr.
         constexpr void copyFrom(const_pointer data)
         {
-            dppl_copy_n(data, _data, Size);
+            dppl_copy_n(data, _data.get(), Size);
         }
 
         // Copies the elements from this HeapArray to the elements of the other one.
         constexpr void copyTo(HeapArray& other) const noexcept
         {
-            dppl_copy_n(_data, other._data, Size);
+            dppl_copy_n(_data.get(), other._data.get(), Size);
         }
 
         // Copies the elements from this HeapArray to the given block of memory.
         // Does nothing if the given pointer is nullptr.
         constexpr void copyTo(pointer data) const
         {
-            dppl_copy_n(_data, data, Size);
+            dppl_copy_n(_data.get(), data, Size);
         }
 
         // Moves the data from the given HeapArray to this one.
         // Deallocates the currently assigned memory.
         void moveFrom(HeapArray& other) noexcept
         {
-            _deallocate();
-            _data = other._data;
-            other._data = nullptr;
-        }
-
-        // Moves the data from the given block of memory to this HeapArray.
-        // Deallocates the currently assigned memory.
-        void moveFrom(const_pointer data) noexcept
-        {
-            _deallocate();
-            _data = data;
-            data = nullptr;
+            if (this != &other)
+            {
+                _data = dppl_move(other._data);
+                other._data = nullptr;
+            }
         }
 
         // Swaps the data of this HeapArray with the given one.
         constexpr void swapWith(HeapArray& other) noexcept
         {
-            pointer temp = _data;
-            _data = other._data;
-            other._data = temp;
+            _data.swap(other._data);
         }
 
         ///////////////////////////////////////////////////////////////////////////////////////////
         //                                   Misc Functions                                      //
         ///////////////////////////////////////////////////////////////////////////////////////////
+
+        // Fills the HeapArray with the given value.
+        constexpr void fill(const_reference value) noexcept
+        {
+            dppl_fill_n(_data.get(), Size, value);
+        }
 
         // Locates the given value and returns an iterator pointing to it.
         // Returns the end iterator if the value is not found.

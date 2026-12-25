@@ -48,15 +48,8 @@ void print_matrix(const Matrix<T, Rows, Columns>& matr)
 
 int main()
 {
-	Matrix<int, 4, 4> matrix;
-	print_matrix(matrix);
-
-	int num = 10;
-
-	for (size_t i = 0uz; i < matrix.size(); ++i)
-		matrix[i] = num++;
-
-	print_matrix(matrix);
+	HeapArray<int, 10> arr = { 0, 1, 2, 3, 4 };
+	print_array(arr);
 
 	return 0;
 }
